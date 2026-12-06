@@ -172,6 +172,16 @@ class TestDownloader(unittest.TestCase):
         self.assertEqual(sorted(self.fake.paths), ["/v1/candles/minute/EUR-USD/BID/2024/3/6",
                                                    "/v1/candles/minute/EUR-USD/BID/2024/3/7"])
 
+    def test_update_full_backfills_history(self):
+        self.dl.download_series("EUR-USD", "d1", "2023-01-01", None, "BID")
+        self.dl.update()
+        self.assertEqual(self.dl.store.read("d1", "EUR-USD", "BID")["time"].min().year, 2023)
+        self.fake.paths.clear()
+        self.dl.update(full=True)
+        self.assertEqual(self.dl.store.read("d1", "EUR-USD", "BID")["time"].min().year, 2020)
+        self.assertTrue(any("/2020" in p for p in self.fake.paths))
+        self.assertFalse(any("/2023" in p for p in self.fake.paths))  # already stored, skipped
+
     def test_export_mid_resample_tz(self):
         self.dl.download("EUR-USD", "m1", "2024-03-04", "2024-03-04", sides="both")
         mid = load(self.tmp.name, "EUR-USD", "m1", side="MID", resample="15min", tz="Europe/Prague")

@@ -24,6 +24,7 @@ EPILOG = """examples:
   duka download --all --from 2020 -x STCK_CFD -x ETF_CFD
   duka download BTCUSD --tf tick --from 2024-03-01 --to 2024-03-01
   duka update
+  duka update --full                                    # also backfill older history
   duka status
   duka export EURUSD --from 2020 --to 2024 --resample 15min --tz Europe/Prague -o eurusd_m15.csv
   duka selftest
@@ -148,7 +149,7 @@ def cmd_download(a) -> int:
 
 def cmd_update(a) -> int:
     d = _downloader(a)
-    results = d.update(a.tf, a.symbols, on_result=lambda r: print(r.summary(), flush=True))
+    results = d.update(a.tf, a.symbols, on_result=lambda r: print(r.summary(), flush=True), full=a.full)
     if not results:
         print("Nothing stored yet - use `duka download` first.")
         return 0
@@ -238,6 +239,9 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("update", parents=[common], help="update all downloaded series to now")
     s.add_argument("symbols", nargs="*", help="limit to these symbols")
     s.add_argument("--tf", "-t", help="limit to one timeframe")
+    s.add_argument("--full", action="store_true",
+                   help="also download the older history (from the start of each instrument's history); "
+                        "tick series are only updated")
     s.set_defaults(func=cmd_update)
 
     s = sub.add_parser("status", parents=[common], help="show what is downloaded")

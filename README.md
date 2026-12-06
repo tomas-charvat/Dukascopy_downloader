@@ -137,6 +137,7 @@ for code in codes:
 | `duka info EURUSD` | Instrument details and how far back its history goes |
 | `duka download ...` | Download data (see options below) |
 | `duka update` | Bring everything you've already downloaded up to date |
+| `duka update --full` | Same, and also download the older history back to the start (ticks are only updated) |
 | `duka status` | Show what's downloaded: rows, date range, size |
 | `duka export ...` | Write one symbol to a single CSV / CSV.GZ / Parquet file |
 | `duka selftest` | Live check: downloads a little data for 2 symbols from every category |

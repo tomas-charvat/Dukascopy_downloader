@@ -348,8 +348,14 @@ class Downloader:
                     on_result(r)
         return results
 
-    def update(self, tf: Optional[str] = None, symbols: Iterable[str] = (), on_result=None) -> List[SeriesResult]:
-        """Bring every locally stored series up to date (only new chunks are requested)."""
+    def update(self, tf: Optional[str] = None, symbols: Iterable[str] = (), on_result=None,
+               full: bool = False) -> List[SeriesResult]:
+        """Bring every locally stored series up to date (only new chunks are requested).
+
+        With ``full=True`` the older history is backfilled too: each series is downloaded from
+        the start of the instrument's history (already stored chunks are skipped). Tick series
+        are never backfilled - their history is far too large - only brought up to date.
+        """
         tfs = {normalize_tf(tf)} if tf else None
         codes = set(self.resolve_symbols(symbols)) if symbols else None
         results = []
@@ -357,7 +363,9 @@ class Downloader:
             if (tfs and s["tf"] not in tfs) or (codes and s["code"] not in codes):
                 continue
             keys = self.store.load_manifest(s["tf"], s["code"], s["side"])
-            if keys:
+            if full and s["tf"] != "tick":
+                ps = None
+            elif keys:
                 ps = min(parse_date(k) for k in keys)
             else:
                 df = self.store.read(s["tf"], s["code"], s["side"])
